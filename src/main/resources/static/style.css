@@ -1,0 +1,33 @@
+body{
+
+    background:
+        linear-gradient(
+            135deg,
+            #667eea,
+            #764ba2
+        );
+
+    min-height: 100vh;
+
+    font-family: Arial, sans-serif;
+}
+
+.card{
+
+    border: none;
+
+    border-radius: 15px;
+
+    transition: 0.3s;
+}
+
+.card:hover{
+
+    transform: scale(1.01);
+}
+.btn{
+
+    border-radius: 10px;
+
+    font-weight: bold;
+}
