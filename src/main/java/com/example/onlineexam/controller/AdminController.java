@@ -2,10 +2,8 @@ package com.example.onlineexam.controller;
 import com.example.onlineexam.repository.UserRepository;
 import com.example.onlineexam.repository.QuestionRepository;
 import com.example.onlineexam.repository.ResultRepository;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,10 +20,7 @@ public class AdminController {
     @Autowired
     private ResultRepository resultRepository;
 
-
-
     // DASHBOARD STATS
-
     @GetMapping("/dashboardStats")
     public Map<String, Integer> getDashboardStats() {
 
