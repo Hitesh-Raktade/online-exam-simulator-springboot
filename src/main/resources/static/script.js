@@ -1,5 +1,5 @@
+let totalQuestion = 0;
 // REGISTER USER
-
 async function registerUser() {
 
     const user = {
@@ -150,7 +150,7 @@ async function loadQuestions() {
     const response = await fetch("http://localhost:8080/questions/1");
 
     const questions = await response.json();
-
+    totalQuestions = questions.length;
     let output = "";
 
     questions.forEach((q, index) => {
@@ -274,9 +274,8 @@ async function submitExam() {
 
     localStorage.setItem(
         "score",
-        result
+        result + "/" + totalQuestions
     );
-
 
     window.location.href =
         "result.html";
@@ -395,7 +394,7 @@ async function loadMyResults() {
 
             <td>
 
-                ${r.score}
+            ${r.score}/${r.totalQuestions}
             </td>
 
         </tr>
@@ -455,10 +454,7 @@ async function loadStudents() {
         .innerHTML = output;
 }
 
-
-
 // VIEW STUDENT RESULTS
-
 async function viewStudentResults(studentId) {
 
     showSection('studentResultsSection');
@@ -487,7 +483,7 @@ async function viewStudentResults(studentId) {
 
             <p>
 
-                Score : ${r.score}
+                Score : ${r.score}/${r.totalQuestions}
 
             </p>
 

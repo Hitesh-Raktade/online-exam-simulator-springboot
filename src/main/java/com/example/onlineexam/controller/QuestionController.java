@@ -67,4 +67,17 @@ public class QuestionController {
 
         return questionRepository.getAllQuestions();
     }
+
+    @DeleteMapping("/deleteQuestion/{id}")
+    public String deleteQuestion(@PathVariable int id) {
+
+        int result = questionRepository.deleteQuestion(id);
+
+        if (result > 0) {
+            return "Question Deleted Successfully";
+        } else {
+            return "Question Not Found";
+        }
+    }
+
 }

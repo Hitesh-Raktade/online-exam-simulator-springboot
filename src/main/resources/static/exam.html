@@ -1,35 +1,265 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam — QuizMaster</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: var(--bg); }
 
-    <title>Online Exam</title>
+    .exam-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .exam-header-brand {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .exam-header-brand span { color: var(--accent); }
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    .timer-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-2);
+      border-radius: 100px;
+      padding: 8px 18px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-1);
+      transition: all var(--transition);
+    }
+    .timer-chip.warning {
+      border-color: var(--danger);
+      background: var(--danger-dim);
+      color: var(--danger);
+      animation: pulse-glow 1.5s infinite;
+    }
+    .timer-chip svg { width: 16px; height: 16px; }
 
+    main { padding: 40px 20px 80px; }
+
+    .exam-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      animation: fadeUp 0.3s ease both;
+    }
+    .exam-meta h1 { font-size: 24px; }
+    .progress-pill {
+      font-size: 13px;
+      color: var(--text-2);
+      font-family: var(--font-display);
+      font-weight: 600;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      margin-bottom: 18px;
+      animation: fadeUp 0.35s ease both;
+      transition: border-color var(--transition);
+    }
+    .question-card:hover { border-color: var(--border-2); }
+
+    .question-num {
+      font-size: 11px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-1);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .options-grid { display: flex; flex-direction: column; gap: 10px; }
+
+    .option-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--surface-2);
+      position: relative;
+    }
+    .option-item:hover { border-color: var(--accent); background: var(--accent-dim); }
+    .option-item input[type="radio"] { display: none; }
+    .option-item input[type="radio"]:checked + .option-letter {
+      background: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+    }
+    .option-item:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .option-letter {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-2);
+      background: var(--surface-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-2);
+      flex-shrink: 0;
+      transition: all var(--transition);
+    }
+    .option-text {
+      font-size: 14px;
+      color: var(--text-1);
+    }
+
+    .submit-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 16px 32px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .submit-bar .btn {
+      padding: 13px 48px;
+      font-size: 15px;
+    }
+
+    #questionContainer { max-width: 800px; margin: 0 auto; }
+
+    @media (max-width: 600px) {
+      .exam-header { padding: 0 16px; }
+      .question-card { padding: 20px; }
+    }
+  </style>
 </head>
-
 <body>
 
-<div class="container mt-5">
+<header class="exam-header">
+  <div class="exam-header-brand">Quiz<span>Master</span></div>
+  <div class="timer-chip" id="timer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span id="timerText">1:00</span>
+  </div>
+</header>
 
-    <h2 class="text-center mb-4">Online Exam</h2>
-
+<main>
+  <div style="max-width:800px;margin:0 auto;">
+    <div class="exam-meta">
+      <h1>Online Exam</h1>
+    </div>
     <div id="questionContainer"></div>
+  </div>
+</main>
 
-    <button class="btn btn-success mt-4" onclick="submitExam()">
-        Submit Exam
-    </button>
-
+<div class="submit-bar">
+  <button class="btn btn-success" onclick="submitExam()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+    Submit Exam
+  </button>
 </div>
-<h4 id="timer" class="text-danger text-end mb-3">
-    Time Left: 60
-</h4>
+
 <script src="script.js"></script>
-
 <script>
-    loadQuestions();
-    startTimer();
-</script>
+  // Override loadQuestions to use styled options
+  async function loadQuestions() {
+  try {
+    const response = await fetch("http://localhost:8080/questions/1");
 
+    if (!response.ok) {
+      throw new Error("Failed to fetch questions");
+    }
+
+    const questions = await response.json();
+
+    console.log(questions);
+
+    if (questions.length === 0) {
+      document.getElementById("questionContainer").innerHTML =
+        "<h3>No questions found</h3>";
+      return;
+    }
+
+    const letters = ["A", "B", "C", "D"];
+    const options = ["option_a", "option_b", "option_c", "option_d"];
+
+    let output = "";
+
+    questions.forEach((q, index) => {
+      output += `
+      <div class="question-card">
+        <div class="question-num">
+          Question ${index + 1} of ${questions.length}
+        </div>
+
+        <div class="question-text">
+          ${q.question}
+        </div>
+
+        <div class="options-grid">
+      `;
+
+      options.forEach((opt, i) => {
+        output += `
+          <label class="option-item">
+            <input type="radio" name="q${q.id}" value="${q[opt]}">
+
+            <div class="option-letter">
+              ${letters[i]}
+            </div>
+
+            <div class="option-text">
+              ${q[opt]}
+            </div>
+          </label>
+        `;
+      });
+
+      output += `</div></div>`;
+    });
+
+    document.getElementById("questionContainer").innerHTML = output;
+
+  } catch (error) {
+    console.error(error);
+
+    document.getElementById("questionContainer").innerHTML =
+      "<h3>Error loading questions</h3>";
+  }
+}
+loadQuestions();
+</script>
 </body>
 </html>

@@ -1,111 +1,241 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Result — QuizMaster</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: var(--bg);
+    }
 
-    <title>Exam Result</title>
+    .result-wrapper {
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+      animation: fadeUp 0.5s ease both;
+    }
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 48px 40px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
 
+    .result-card::before {
+      content: '';
+      position: absolute;
+      top: -100px; left: 50%;
+      transform: translateX(-50%);
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .result-card.pass::before {
+      background: radial-gradient(circle, rgba(46,160,67,0.12) 0%, transparent 70%);
+    }
+    .result-card.fail::before {
+      background: radial-gradient(circle, rgba(229,83,75,0.12) 0%, transparent 70%);
+    }
+
+    .result-icon {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 32px;
+    }
+    .result-icon.pass {
+      background: var(--success-dim);
+      border: 2px solid var(--success);
+    }
+    .result-icon.fail {
+      background: var(--danger-dim);
+      border: 2px solid var(--danger);
+    }
+
+    .result-title {
+      font-size: 13px;
+      font-family: var(--font-display);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 8px;
+    }
+    .result-submitted {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 32px;
+    }
+
+    .score-ring {
+      position: relative;
+      width: 140px; height: 140px;
+      margin: 0 auto 28px;
+    }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring .score-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-ring .score-num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .score-ring .score-label {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-top: 2px;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-box {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .stat-box .stat-label {
+      font-size: 11px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+    .stat-box .stat-value {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 18px;
+      border-radius: 100px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+    .status-badge.pass { background: var(--success-dim); color: var(--success); }
+    .status-badge.fail { background: var(--danger-dim);  color: var(--danger); }
+
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  </style>
 </head>
-
 <body>
 
-<div class="container mt-5">
+<div class="result-wrapper">
+  <div class="result-card" id="resultCard">
+    <div class="result-icon" id="resultIcon"></div>
 
-    <div class="card p-5 shadow text-center">
+    <div class="result-title">Exam Complete</div>
+    <div class="result-submitted">Submitted Successfully</div>
 
-        <h1 class="text-success mb-4">
-            Exam Submitted Successfully
-        </h1>
-
-        <h2 id="score"></h2>
-
-        <h3 id="percentage" class="mt-3"></h3>
-
-        <h4 id="status" class="mt-3"></h4>
-
-        <a href="dashboard.html"
-   class="btn btn-success mt-4">
-
-    Back To Dashboard
-
-</a>
-
-
-<button
-    class="btn btn-danger mt-4 ms-2"
-    onclick="logout()">
-
-    Logout
-
-</button>
-
+    <div class="score-ring">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="58" fill="none" stroke="var(--surface-2)" stroke-width="10"/>
+        <circle cx="70" cy="70" r="58" fill="none" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="364.4"
+                id="scoreArc" stroke="var(--success)"
+                style="transition: stroke-dashoffset 1s ease, stroke 0.5s"/>
+      </svg>
+      <div class="score-text">
+        <div class="score-num" id="scoreNum">—</div>
+        <div class="score-label">Score</div>
+      </div>
     </div>
 
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">Percentage</div>
+        <div class="stat-value" id="percentVal">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Status</div>
+        <div class="stat-value" id="statusVal">—</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a href="dashboard.html" class="btn btn-success">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <button class="btn btn-outline" onclick="logout()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        Logout
+      </button>
+    </div>
+  </div>
 </div>
+
+<script src="script.js"></script>
 <script>
+  const scoreData = localStorage.getItem("score") || "0/1";
+  const parts = scoreData.split("/");
+  const obtained = parseInt(parts[0]);
+  const total = parseInt(parts[1]);
+  const percentage = (obtained / total) * 100;
+  const isPass = percentage >= 40;
 
-    const scoreData =
+  document.getElementById("scoreNum").textContent = obtained + "/" + total;
+  document.getElementById("percentVal").textContent = percentage.toFixed(1) + "%";
+  document.getElementById("statusVal").textContent = isPass ? "PASS" : "FAIL";
+  document.getElementById("statusVal").style.color = isPass ? "var(--success)" : "var(--danger)";
 
-        localStorage.getItem(
-            "score"
-        );
+  // Arc progress
+  const arc = document.getElementById("scoreArc");
+  const circumference = 364.4;
+  const offset = circumference - (percentage / 100) * circumference;
+  arc.style.strokeDashoffset = circumference; // start hidden
+  arc.style.stroke = isPass ? "var(--success)" : "var(--danger)";
+  setTimeout(() => { arc.style.strokeDashoffset = offset; }, 100);
 
-
-    const parts =
-        scoreData.split("/");
-
-
-    const obtained =
-        parseInt(parts[0]);
-
-
-    const total =
-        parseInt(parts[1]);
-
-
-    const percentage =
-
-        (obtained / total) * 100;
-
-
-    document
-        .getElementById("score")
-        .innerText =
-
-        "Score : " +
-        obtained +
-        " / " +
-        total;
-
-
-    document
-        .getElementById("percentage")
-        .innerText =
-
-        "Percentage : " +
-        percentage.toFixed(2)
-        + "%";
-
-
-    if(percentage >= 40) {
-
-        document
-            .getElementById("status")
-            .innerHTML =
-
-            "<span class='text-success'>PASS</span>";
-    }
-
-    else {
-
-        document
-            .getElementById("status")
-            .innerHTML =
-
-            "<span class='text-danger'>FAIL</span>";
-    }
-
+  const card = document.getElementById("resultCard");
+  const icon = document.getElementById("resultIcon");
+  if (isPass) {
+    card.classList.add("pass");
+    icon.classList.add("pass");
+    icon.innerHTML = "✓";
+    icon.style.color = "var(--success)";
+    icon.style.fontSize = "28px";
+    icon.style.fontWeight = "700";
+  } else {
+    card.classList.add("fail");
+    icon.classList.add("fail");
+    icon.innerHTML = "✗";
+    icon.style.color = "var(--danger)";
+    icon.style.fontSize = "28px";
+    icon.style.fontWeight = "700";
+  }
 </script>
 </body>
 </html>
